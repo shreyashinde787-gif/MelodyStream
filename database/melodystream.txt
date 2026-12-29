@@ -1,0 +1,935 @@
+
+1.CREATING THE DATABASE
+
+mysql> CREATE DATABASE MelodyStream;
+Query OK, 1 row affected (0.16 sec)
+
+
+2.USING CREATED DATABASE
+
+mysql> USE MelodyStream;
+Database changed
+
+
+3.COMMAND TO SHOW DATABASES
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| 25employees        |
+| 425employees       |
+| 541_ass3           |
+| 541_assign1        |
+| 541_assign2        |
+| anjali             |
+| ass01              |
+| assign03           |
+| assign2_562        |
+| assign3_562        |
+| assign8            |
+| assignment03       |
+| assignment2        |
+| book               |
+| books              |
+| college            |
+| company            |
+| customer           |
+| database1          |
+| empdata            |
+| employee           |
+| employee_data      |
+| employees          |
+| emplyoee           |
+| first              |
+| information_schema |
+| ishvari            |
+| ishvari2           |
+| janhavib           |
+| lib                |
+| library            |
+| melodystream       |
+| mydb               |
+| mysql              |
+| new_r_db           |
+| nikita             |
+| payal              |
+| performance_schema |
+| rutuja_nage_dbms   |
+| sachi              |
+| sanskruti          |
+| t1exam             |
+| tanvi              |
+| uce2025401         |
+| uce2025416         |
++--------------------+
+45 rows in set (0.00 sec)
+
+
+
+4.CREATING TABLES
+
+mysql> CREATE TABLE SUBSCRIPTION_PLAN (
+    ->     Plan_id INT PRIMARY KEY,
+    ->     Plan_name VARCHAR(50) NOT NULL UNIQUE,
+    ->     Price DECIMAL(8,2) NOT NULL CHECK (Price >= 0),
+    ->     Duration INT NOT NULL CHECK (Duration > 0)
+    -> );
+Query OK, 0 rows affected (0.50 sec)
+
+
+mysql> CREATE TABLE USER (
+    ->     User_id INT PRIMARY KEY,
+    ->     User_name VARCHAR(50) NOT NULL,
+    ->     Email VARCHAR(100) NOT NULL UNIQUE,
+    ->     Phone_no VARCHAR(15) UNIQUE,
+    ->     DOB DATE,
+    ->     Password VARCHAR(100) NOT NULL,
+    ->     Plan_id INT,
+    ->     Start_date DATE,
+    ->     End_date DATE,
+    ->
+    ->     FOREIGN KEY (Plan_id)
+    ->         REFERENCES SUBSCRIPTION_PLAN(Plan_id),
+    ->
+    ->     CHECK (End_date IS NULL OR Start_date IS NULL OR End_date >= Start_date)
+    -> );
+Query OK, 0 rows affected (0.46 sec)
+
+
+mysql> CREATE TABLE PLAYLIST (
+    ->     Playlist_id INT PRIMARY KEY,
+    ->     Playlist_name VARCHAR(100) NOT NULL,
+    ->     Created_date DATE NOT NULL,
+    ->     User_id INT NOT NULL,
+    ->
+    ->     FOREIGN KEY (User_id)
+    ->         REFERENCES USER(User_id)
+    ->         ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.41 sec)
+
+
+mysql> CREATE TABLE ARTIST (
+    ->     Artist_name VARCHAR(100) PRIMARY KEY,
+    ->     Country VARCHAR(50) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.29 sec)
+
+
+mysql> CREATE TABLE ALBUM (
+    ->     Album_id INT PRIMARY KEY,
+    ->     Album_name VARCHAR(100) NOT NULL,
+    ->     Release_date DATE
+    -> );
+Query OK, 0 rows affected (0.25 sec)
+
+
+mysql> CREATE TABLE SONGS (
+    ->     Song_id INT PRIMARY KEY,
+    ->     Song_title VARCHAR(100) NOT NULL,
+    ->     Song_duration INT NOT NULL CHECK (Song_duration > 0),
+    ->     Genre VARCHAR(50) NOT NULL,
+    ->     Language VARCHAR(30) NOT NULL,
+    ->     Artist_name VARCHAR(100),
+    ->     Album_id INT,
+    ->
+    ->     FOREIGN KEY (Artist_name)
+    ->         REFERENCES ARTIST(Artist_name),
+    ->
+    ->     FOREIGN KEY (Album_id)
+    ->         REFERENCES ALBUM(Album_id)
+    -> );
+Query OK, 0 rows affected (0.46 sec)
+
+
+mysql> CREATE TABLE PLAYLIST_SONG (
+    ->     Playlist_id INT,
+    ->     Song_id INT,
+    ->
+    ->     PRIMARY KEY (Playlist_id, Song_id),
+    ->
+    ->     FOREIGN KEY (Playlist_id)
+    ->         REFERENCES PLAYLIST(Playlist_id)
+    ->         ON DELETE CASCADE,
+    ->
+    ->     FOREIGN KEY (Song_id)
+    ->         REFERENCES SONGS(Song_id)
+    ->         ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.86 sec)
+
+
+
+
+5.INSERTING VALUES INTO TABLES
+
+mysql> INSERT INTO SUBSCRIPTION_PLAN
+    -> VALUES
+    -> (1, 'Free', 0.00, 30),
+    -> (2, 'Premium', 199.00, 30),
+    -> (3, 'Family', 299.00, 30),
+    -> (4, 'Student', 99.00, 30),
+    -> (5, 'Annual Premium', 1999.00, 365);
+Query OK, 5 rows affected (0.13 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO USER
+    -> VALUES
+    -> (101, 'Aarav Sharma', 'aarav@gmail.com', '9876543210',
+    ->  '2004-05-12', 'aarav123', 2, '2026-01-01', '2026-01-30'),
+    ->
+    -> (102, 'Riya Patil', 'riya@gmail.com', '9876543211',
+    ->  '2005-08-20', 'riya123', 4, '2026-02-01', '2026-03-02'),
+    ->
+    -> (103, 'Ananya Joshi', 'ananya@gmail.com', '9876543212',
+    ->  '2004-11-10', 'ananya123', 3, '2026-01-15', '2026-02-14'),
+    ->
+    -> (104, 'Rahul Kulkarni', 'rahul@gmail.com', '9876543213',
+    ->  '2003-03-18', 'rahul123', 1, '2026-02-05', '2026-03-06'),
+    ->
+    -> (105, 'Sneha Deshmukh', 'sneha@gmail.com', '9876543214',
+    ->  '2005-07-25', 'sneha123', 2, '2026-02-10', '2026-03-11'),
+    ->
+    -> (106, 'Karan Mehta', 'karan@gmail.com', '9876543215',
+    ->  '2004-01-30', 'karan123', 5, '2026-01-01', '2026-12-31');
+Query OK, 6 rows affected (0.05 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO ARTIST
+    -> VALUES
+    -> ('Arijit Singh', 'India'),
+    -> ('Shreya Ghoshal', 'India'),
+    -> ('Ed Sheeran', 'UK'),
+    -> ('Taylor Swift', 'USA'),
+    -> ('A.R. Rahman', 'India'),
+    -> ('The Weeknd', 'Canada'),
+    -> ('Justin Bieber', 'Canada'),
+    -> ('Adele', 'UK');
+Query OK, 8 rows affected (0.07 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO ALBUM
+    -> VALUES
+    -> (201, 'Aashiqui 2', '2013-04-26'),
+    -> (202, 'Aashiqui 2 Collection', '2013-04-26'),
+    -> (203, 'Divide', '2017-03-03'),
+    -> (204, 'Midnights', '2022-10-21'),
+    -> (205, 'Rockstar', '2007-11-15'),
+    -> (206, 'After Hours', '2020-03-20'),
+    -> (207, 'Justice', '2021-03-19'),
+    -> (208, '30', '2021-11-19');
+Query OK, 8 rows affected (0.16 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO SONGS
+    -> VALUES
+    -> (301, 'Tum Hi Ho', 262, 'Romantic', 'Hindi',
+    ->  'Arijit Singh', 201),
+    ->
+    -> (302, 'Channa Mereya', 252, 'Romantic', 'Hindi',
+    ->  'Arijit Singh', 202),
+    ->
+    -> (303, 'Teri Ore', 305, 'Romantic', 'Hindi',
+    ->  'Shreya Ghoshal', 202),
+    ->
+    -> (304, 'Perfect', 263, 'Pop', 'English',
+    ->  'Ed Sheeran', 203),
+    ->
+    -> (305, 'Shape of You', 234, 'Pop', 'English',
+    ->  'Ed Sheeran', 203),
+    ->
+    -> (306, 'Anti-Hero', 200, 'Pop', 'English',
+    ->  'Taylor Swift', 204),
+    ->
+    -> (307, 'Kun Faya Kun', 470, 'Sufi', 'Hindi',
+    ->  'A.R. Rahman', 205),
+    ->
+    -> (308, 'Blinding Lights', 200, 'Pop', 'English',
+    ->  'The Weeknd', 206),
+    ->
+    -> (309, 'Peaches', 198, 'Pop', 'English',
+    ->  'Justin Bieber', 207),
+    ->
+    -> (310, 'Easy On Me', 224, 'Pop', 'English',
+    ->  'Adele', 208);
+Query OK, 10 rows affected (0.04 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO PLAYLIST
+    -> VALUES
+    -> (401, 'My Favorites', '2026-01-05', 101),
+    -> (402, 'Romantic Songs', '2026-01-10', 102),
+    -> (403, 'Workout Mix', '2026-01-15', 103),
+    -> (404, 'English Hits', '2026-02-01', 104),
+    -> (405, 'Chill Vibes', '2026-02-05', 105),
+    -> (406, 'Travel Songs', '2026-02-10', 106);
+Query OK, 6 rows affected (0.11 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+
+mysql> INSERT INTO PLAYLIST_SONG VALUES
+    -> (401, 301),
+    -> (401, 304),
+    -> (401, 306),
+    -> (402, 301),
+    -> (402, 302),
+    -> (402, 303),
+    -> (403, 307),
+    -> (403, 308),
+    -> (403, 309),
+    -> (404, 304),
+    -> (404, 305),
+    -> (404, 306),
+    -> (404, 308),
+    -> (405, 301),
+    -> (405, 303),
+    -> (405, 310),
+    -> (406, 305),
+    -> (406, 308),
+    -> (406, 309);
+Query OK, 19 rows affected (0.06 sec)
+Records: 19  Duplicates: 0  Warnings: 0
+
+
+
+6.DISPLAY ALL SONGS
+
+mysql> SELECT * FROM SONGS;
++---------+-----------------+---------------+----------+----------+----------------+----------+
+| Song_id | Song_title      | Song_duration | Genre    | Language | Artist_name    | Album_id |
++---------+-----------------+---------------+----------+----------+----------------+----------+
+|     301 | Tum Hi Ho       |           262 | Romantic | Hindi    | Arijit Singh   |      201 |
+|     302 | Channa Mereya   |           252 | Romantic | Hindi    | Arijit Singh   |      202 |
+|     303 | Teri Ore        |           305 | Romantic | Hindi    | Shreya Ghoshal |      202 |
+|     304 | Perfect         |           263 | Pop      | English  | Ed Sheeran     |      203 |
+|     305 | Shape of You    |           234 | Pop      | English  | Ed Sheeran     |      203 |
+|     306 | Anti-Hero       |           200 | Pop      | English  | Taylor Swift   |      204 |
+|     307 | Kun Faya Kun    |           470 | Sufi     | Hindi    | A.R. Rahman    |      205 |
+|     308 | Blinding Lights |           200 | Pop      | English  | The Weeknd     |      206 |
+|     309 | Peaches         |           198 | Pop      | English  | Justin Bieber  |      207 |
+|     310 | Easy On Me      |           224 | Pop      | English  | Adele          |      208 |
++---------+-----------------+---------------+----------+----------+----------------+----------+
+10 rows in set (0.00 sec)
+
+
+
+7.DISPLAY SONGS WITH SELECTED INFORMATION
+
+mysql> SELECT Song_id, Song_title, Genre, Language
+    -> FROM SONGS;
++---------+-----------------+----------+----------+
+| Song_id | Song_title      | Genre    | Language |
++---------+-----------------+----------+----------+
+|     301 | Tum Hi Ho       | Romantic | Hindi    |
+|     302 | Channa Mereya   | Romantic | Hindi    |
+|     303 | Teri Ore        | Romantic | Hindi    |
+|     304 | Perfect         | Pop      | English  |
+|     305 | Shape of You    | Pop      | English  |
+|     306 | Anti-Hero       | Pop      | English  |
+|     307 | Kun Faya Kun    | Sufi     | Hindi    |
+|     308 | Blinding Lights | Pop      | English  |
+|     309 | Peaches         | Pop      | English  |
+|     310 | Easy On Me      | Pop      | English  |
++---------+-----------------+----------+----------+
+10 rows in set (0.00 sec)
+
+
+
+8.DISPLAY SONGS IN HINDI
+
+mysql> SELECT *
+    -> FROM SONGS
+    -> WHERE Language = 'Hindi';
++---------+---------------+---------------+----------+----------+----------------+----------+
+| Song_id | Song_title    | Song_duration | Genre    | Language | Artist_name    | Album_id |
++---------+---------------+---------------+----------+----------+----------------+----------+
+|     301 | Tum Hi Ho     |           262 | Romantic | Hindi    | Arijit Singh   |      201 |
+|     302 | Channa Mereya |           252 | Romantic | Hindi    | Arijit Singh   |      202 |
+|     303 | Teri Ore      |           305 | Romantic | Hindi    | Shreya Ghoshal |      202 |
+|     307 | Kun Faya Kun  |           470 | Sufi     | Hindi    | A.R. Rahman    |      205 |
++---------+---------------+---------------+----------+----------+----------------+----------+
+4 rows in set (0.00 sec)
+
+
+9.DISPLAY SONGS HAVING DURATION GREATER THAN 250 SECONDS
+
+mysql> SELECT Song_title, Song_duration
+    -> FROM SONGS
+    -> WHERE Song_duration > 250;
++---------------+---------------+
+| Song_title    | Song_duration |
++---------------+---------------+
+| Tum Hi Ho     |           262 |
+| Channa Mereya |           252 |
+| Teri Ore      |           305 |
+| Perfect       |           263 |
+| Kun Faya Kun  |           470 |
++---------------+---------------+
+5 rows in set (0.00 sec)+
+
+
+
+10.DISPLAY SONGS IN ASCENDING ORDER OF DURATION
+
+mysql> SELECT Song_title, Song_duration
+    -> FROM SONGS
+    -> ORDER BY Song_duration ASC;
++-----------------+---------------+
+| Song_title      | Song_duration |
++-----------------+---------------+
+| Peaches         |           198 |
+| Anti-Hero       |           200 |
+| Blinding Lights |           200 |
+| Easy On Me      |           224 |
+| Shape of You    |           234 |
+| Channa Mereya   |           252 |
+| Tum Hi Ho       |           262 |
+| Perfect         |           263 |
+| Teri Ore        |           305 |
+| Kun Faya Kun    |           470 |
++-----------------+---------------+
+10 rows in set (0.00 sec)
+
+
+11.DISPLAY SONGS IN DESCENDING ORDER OF DURATION
+
+mysql> SELECT Song_title, Song_duration
+    -> FROM SONGS
+    -> ORDER BY Song_duration DESC;
++-----------------+---------------+
+| Song_title      | Song_duration |
++-----------------+---------------+
+| Kun Faya Kun    |           470 |
+| Teri Ore        |           305 |
+| Perfect         |           263 |
+| Tum Hi Ho       |           262 |
+| Channa Mereya   |           252 |
+| Shape of You    |           234 |
+| Easy On Me      |           224 |
+| Anti-Hero       |           200 |
+| Blinding Lights |           200 |
+| Peaches         |           198 |
++-----------------+---------------+
+10 rows in set (0.00 sec)
+
+
+
+12.DISPLAY DIFFERENT GENRE
+
+mysql> SELECT DISTINCT Genre
+    -> FROM SONGS;
++----------+
+| Genre    |
++----------+
+| Romantic |
+| Pop      |
+| Sufi     |
++----------+
+3 rows in set (0.00 sec)
+
+
+
+13.COUNT TOTAL SONGS
+
+mysql> SELECT COUNT(*) AS Total_Songs
+    -> FROM SONGS;
++-------------+
+| Total_Songs |
++-------------+
+|          10 |
++-------------+
+1 row in set (0.00 sec)
+
+
+
+14.FIND AVERAGE SONG DURATION
+
+mysql> SELECT AVG(Song_duration) AS Average_Duration
+    -> FROM SONGS;
++------------------+
+| Average_Duration |
++------------------+
+|         260.8000 |
++------------------+
+1 row in set (0.10 sec)
+
+
+15.FIND MAX SONG DURATION
+
+mysql> SELECT MAX(Song_duration) AS Maximum_Duration
+    -> FROM SONGS;
++------------------+
+| Maximum_Duration |
++------------------+
+|              470 |
++------------------+
+1 row in set (0.00 sec)
+
+
+
+16.FIND MIN SONG DURATION
+
+mysql> SELECT MIN(Song_duration) AS Minimum_Duration
+    -> FROM SONGS;
++------------------+
+| Minimum_Duration |
++------------------+
+|              198 |
++------------------+
+1 row in set (0.02 sec)
+
+
+
+17.COUNT SONGS ACCORDING TO GENRE
+
+mysql> SELECT Genre, COUNT(*) AS Number_of_Songs
+    -> FROM SONGS
+    -> GROUP BY Genre;
++----------+-----------------+
+| Genre    | Number_of_Songs |
++----------+-----------------+
+| Romantic |               3 |
+| Pop      |               6 |
+| Sufi     |               1 |
++----------+-----------------+
+3 rows in set (0.00 sec)
+
+
+
+18.GENRE HAVING MORE THAN ONE SONG
+
+mysql> SELECT Genre, COUNT(*) AS Number_of_Songs
+    -> FROM SONGS
+    -> GROUP BY Genre
+    -> HAVING COUNT(*) > 1;
++----------+-----------------+
+| Genre    | Number_of_Songs |
++----------+-----------------+
+| Romantic |               3 |
+| Pop      |               6 |
++----------+-----------------+
+2 rows in set (0.00 sec)
+
+
+
+19.DISPLAY SONGS WITH ARTIST NAMES
+
+mysql> SELECT S.Song_title, A.Artist_name, A.Country
+    -> FROM SONGS S
+    -> INNER JOIN ARTIST A
+    -> ON S.Artist_name = A.Artist_name;
++-----------------+----------------+---------+
+| Song_title      | Artist_name    | Country |
++-----------------+----------------+---------+
+| Kun Faya Kun    | A.R. Rahman    | India   |
+| Easy On Me      | Adele          | UK      |
+| Tum Hi Ho       | Arijit Singh   | India   |
+| Channa Mereya   | Arijit Singh   | India   |
+| Perfect         | Ed Sheeran     | UK      |
+| Shape of You    | Ed Sheeran     | UK      |
+| Peaches         | Justin Bieber  | Canada  |
+| Teri Ore        | Shreya Ghoshal | India   |
+| Anti-Hero       | Taylor Swift   | USA     |
+| Blinding Lights | The Weeknd     | Canada  |
++-----------------+----------------+---------+
+10 rows in set (0.00 sec)
+
+
+
+20.DISPLAY SONGS WITH ALBUM NAMES
+
+mysql> SELECT S.Song_title, AL.Album_name
+    -> FROM SONGS S
+    -> INNER JOIN ALBUM AL
+    -> ON S.Album_id = AL.Album_id;
++-----------------+-----------------------+
+| Song_title      | Album_name            |
++-----------------+-----------------------+
+| Tum Hi Ho       | Aashiqui 2            |
+| Channa Mereya   | Aashiqui 2 Collection |
+| Teri Ore        | Aashiqui 2 Collection |
+| Perfect         | Divide                |
+| Shape of You    | Divide                |
+| Anti-Hero       | Midnights             |
+| Kun Faya Kun    | Rockstar              |
+| Blinding Lights | After Hours           |
+| Peaches         | Justice               |
+| Easy On Me      | 30                    |
++-----------------+-----------------------+
+10 rows in set (0.00 sec)
+
+
+
+21.DISPLAY SONG,ARTIST AND ALBUM
+
+mysql> SELECT S.Song_title,
+    ->        A.Artist_name,
+    ->        AL.Album_name
+    -> FROM SONGS S
+    -> JOIN ARTIST A
+    -> ON S.Artist_name = A.Artist_name
+    -> JOIN ALBUM AL
+    -> ON S.Album_id = AL.Album_id;
++-----------------+----------------+-----------------------+
+| Song_title      | Artist_name    | Album_name            |
++-----------------+----------------+-----------------------+
+| Kun Faya Kun    | A.R. Rahman    | Rockstar              |
+| Easy On Me      | Adele          | 30                    |
+| Tum Hi Ho       | Arijit Singh   | Aashiqui 2            |
+| Channa Mereya   | Arijit Singh   | Aashiqui 2 Collection |
+| Perfect         | Ed Sheeran     | Divide                |
+| Shape of You    | Ed Sheeran     | Divide                |
+| Peaches         | Justin Bieber  | Justice               |
+| Teri Ore        | Shreya Ghoshal | Aashiqui 2 Collection |
+| Anti-Hero       | Taylor Swift   | Midnights             |
+| Blinding Lights | The Weeknd     | After Hours           |
++-----------------+----------------+-----------------------+
+10 rows in set (0.00 sec)
+
+
+22.DISPLAY PLAYLIST WITH USERS
+
+mysql> SELECT P.Playlist_name,
+    ->        U.User_name
+    -> FROM PLAYLIST P
+    -> JOIN USER U
+    -> ON P.User_id = U.User_id;
++----------------+----------------+
+| Playlist_name  | User_name      |
++----------------+----------------+
+| My Favorites   | Aarav Sharma   |
+| Romantic Songs | Riya Patil     |
+| Workout Mix    | Ananya Joshi   |
+| English Hits   | Rahul Kulkarni |
+| Chill Vibes    | Sneha Deshmukh |
+| Travel Songs   | Karan Mehta    |
++----------------+----------------+
+6 rows in set (0.00 sec)
+
+
+
+23.DISPLAY SONGS IN THE PARTICULAR PLAYLIST
+
+mysql> SELECT P.Playlist_name,
+    ->        S.Song_title
+    -> FROM PLAYLIST P
+    -> JOIN PLAYLIST_SONG PS
+    -> ON P.Playlist_id = PS.Playlist_id
+    -> JOIN SONGS S
+    -> ON PS.Song_id = S.Song_id
+    -> WHERE P.Playlist_name = 'Romantic Songs';
++----------------+---------------+
+| Playlist_name  | Song_title    |
++----------------+---------------+
+| Romantic Songs | Tum Hi Ho     |
+| Romantic Songs | Channa Mereya |
+| Romantic Songs | Teri Ore      |
++----------------+---------------+
+3 rows in set (0.00 sec)
+
+
+24.DISPLAY SONGS BY ARIGIT SINGH
+
+mysql> SELECT Song_title, Song_duration
+    -> FROM SONGS
+    -> WHERE Artist_name = 'Arijit Singh';
++---------------+---------------+
+| Song_title    | Song_duration |
++---------------+---------------+
+| Tum Hi Ho     |           262 |
+| Channa Mereya |           252 |
++---------------+---------------+
+2 rows in set (0.00 sec)
+
+
+
+25.FIND SONGS LONGER THAN THE AVG DURATION 
+
+mysql> SELECT Song_title, Song_duration
+    -> FROM SONGS
+    -> WHERE Song_duration >
+    ->       (SELECT AVG(Song_duration)
+    ->        FROM SONGS);
++--------------+---------------+
+| Song_title   | Song_duration |
++--------------+---------------+
+| Tum Hi Ho    |           262 |
+| Teri Ore     |           305 |
+| Perfect      |           263 |
+| Kun Faya Kun |           470 |
++--------------+---------------+
+4 rows in set (0.00 sec)
+
+
+26.FIND USERS SUBSCRIBED TO PREMIUM
+
+mysql> SELECT U.User_name,
+    ->        P.Plan_name
+    -> FROM USER U
+    -> JOIN SUBSCRIPTION_PLAN P
+    -> ON U.Plan_id = P.Plan_id
+    -> WHERE P.Plan_name = 'Premium';
++----------------+-----------+
+| User_name      | Plan_name |
++----------------+-----------+
+| Aarav Sharma   | Premium   |
+| Sneha Deshmukh | Premium   |
++----------------+-----------+
+2 rows in set (0.00 sec)
+
+
+
+27.DISPLAY NUMBER OF USERS IN EACH PLAN
+
+mysql> SELECT P.Plan_name,
+    ->        COUNT(U.User_id) AS Number_of_Users
+    -> FROM SUBSCRIPTION_PLAN P
+    -> LEFT JOIN USER U
+    -> ON P.Plan_id = U.Plan_id
+    -> GROUP BY P.Plan_id, P.Plan_name;
++----------------+-----------------+
+| Plan_name      | Number_of_Users |
++----------------+-----------------+
+| Annual Premium |               1 |
+| Family         |               1 |
+| Free           |               1 |
+| Premium        |               2 |
+| Student        |               1 |
++----------------+-----------------+
+5 rows in set (0.10 sec)
+
+
+28.INSERT QUERY
+
+mysql> INSERT INTO ARTIST
+    -> VALUES ('Neha Kakkar', 'India');
+Query OK, 1 row affected (0.04 sec)
+
+
+29.UPDATE QUERY
+
+mysql> UPDATE SONGS
+    -> SET Genre = 'Romantic Pop'
+    -> WHERE Song_id = 304;
+Query OK, 1 row affected (0.13 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+
+VERIFYING THE QUERY=
+mysql> SELECT *
+    -> FROM SONGS
+    -> WHERE Song_id = 304;
++---------+------------+---------------+--------------+----------+-------------+----------+
+| Song_id | Song_title | Song_duration | Genre        | Language | Artist_name | Album_id |
++---------+------------+---------------+--------------+----------+-------------+----------+
+|     304 | Perfect    |           263 | Romantic Pop | English  | Ed Sheeran  |      203 |
++---------+------------+---------------+--------------+----------+-------------+----------+
+1 row in set (0.00 sec)
+
+
+30.DELET QUERY
+
+mysql> DELETE FROM ARTIST
+    -> WHERE Artist_name = 'Neha Kakkar';
+Query OK, 1 row affected (0.13 sec)
+
+
+31.STORED PROCEDURE TO DISPLAY SONGS BY GENRE
+
+mysql> DELIMITER //
+mysql>
+mysql> CREATE PROCEDURE GetSongsByGenre(IN p_genre VARCHAR(50))
+    -> BEGIN
+    ->     SELECT Song_id,
+    ->            Song_title,
+    ->            Song_duration,
+    ->            Language,
+    ->            Artist_name
+    ->     FROM SONGS
+    ->     WHERE Genre = p_genre;
+    -> END //
+Query OK, 0 rows affected (0.16 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> CALL GetSongsByGenre('Pop');
++---------+-----------------+---------------+----------+---------------+
+| Song_id | Song_title      | Song_duration | Language | Artist_name   |
++---------+-----------------+---------------+----------+---------------+
+|     305 | Shape of You    |           234 | English  | Ed Sheeran    |
+|     306 | Anti-Hero       |           200 | English  | Taylor Swift  |
+|     308 | Blinding Lights |           200 | English  | The Weeknd    |
+|     309 | Peaches         |           198 | English  | Justin Bieber |
+|     310 | Easy On Me      |           224 | English  | Adele         |
++---------+-----------------+---------------+----------+---------------+
+5 rows in set (0.00 sec)
+
+Query OK, 0 rows affected (0.01 sec)
+
+
+
+32.STORED PROCEDURE TO GET SONGS OF A PARTICULAR ARTIST
+
+mysql> DELIMITER //
+mysql>
+mysql> CREATE PROCEDURE GetSongsByArtist(IN p_artist VARCHAR(100))
+    -> BEGIN
+    ->     SELECT Song_id,
+    ->            Song_title,
+    ->            Song_duration,
+    ->            Genre,
+    ->            Language
+    ->     FROM SONGS
+    ->     WHERE Artist_name = p_artist;
+    -> END //
+Query OK, 0 rows affected (0.07 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> CALL GetSongsByArtist('Arijit Singh');
++---------+---------------+---------------+----------+----------+
+| Song_id | Song_title    | Song_duration | Genre    | Language |
++---------+---------------+---------------+----------+----------+
+|     301 | Tum Hi Ho     |           262 | Romantic | Hindi    |
+|     302 | Channa Mereya |           252 | Romantic | Hindi    |
++---------+---------------+---------------+----------+----------+
+2 rows in set (0.00 sec)
+
+Query OK, 0 rows affected (0.01 sec)
+
+
+33.FNCTION TO COVERT DURATION INTO MINUTES
+
+mysql> DELIMITER //
+mysql>
+mysql> CREATE FUNCTION GetDurationMinutes(
+    ->     p_seconds INT
+    -> )
+    -> RETURNS DECIMAL(10,2)
+    -> DETERMINISTIC
+    -> BEGIN
+    ->     RETURN p_seconds / 60;
+    -> END //
+Query OK, 0 rows affected (0.10 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> SELECT Song_title,
+    ->        Song_duration,
+    ->        GetDurationMinutes(Song_duration) AS Duration_In_Minutes
+    -> FROM SONGS;
++-----------------+---------------+---------------------+
+| Song_title      | Song_duration | Duration_In_Minutes |
++-----------------+---------------+---------------------+
+| Tum Hi Ho       |           262 |                4.37 |
+| Channa Mereya   |           252 |                4.20 |
+| Teri Ore        |           305 |                5.08 |
+| Perfect         |           263 |                4.38 |
+| Shape of You    |           234 |                3.90 |
+| Anti-Hero       |           200 |                3.33 |
+| Kun Faya Kun    |           470 |                7.83 |
+| Blinding Lights |           200 |                3.33 |
+| Peaches         |           198 |                3.30 |
+| Easy On Me      |           224 |                3.73 |
++-----------------+---------------+---------------------+
+10 rows in set, 7 warnings (0.00 sec)
+
+
+
+34.FUNCTION TO COUNT SONGS BY AN ARTIST
+
+mysql> DELIMITER //
+mysql>
+mysql> CREATE FUNCTION CountSongsByArtist(
+    ->     p_artist VARCHAR(100)
+    -> )
+    -> RETURNS INT
+    -> DETERMINISTIC
+    -> BEGIN
+    ->     DECLARE total INT;
+    ->
+    ->     SELECT COUNT(*)
+    ->     INTO total
+    ->     FROM SONGS
+    ->     WHERE Artist_name = p_artist;
+    ->
+    ->     RETURN total;
+    -> END //
+Query OK, 0 rows affected (0.32 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> SELECT CountSongsByArtist('Arijit Singh')
+    -> AS Number_of_Songs;
++-----------------+
+| Number_of_Songs |
++-----------------+
+|               2 |
++-----------------+
+1 row in set (0.00 sec)
+
+
+
+35.TRIGGER TO Validate song duration before insertion
+
+mysql> DELIMITER //
+mysql>
+mysql> CREATE TRIGGER BeforeSongInsert
+    -> BEFORE INSERT ON SONGS
+    -> FOR EACH ROW
+    -> BEGIN
+    ->     IF NEW.Song_duration <= 0 THEN
+    ->         SIGNAL SQLSTATE '45000'
+    ->         SET MESSAGE_TEXT =
+    ->         'Song duration must be greater than zero';
+    ->     END IF;
+    -> END //
+Query OK, 0 rows affected (0.32 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> INSERT INTO SONGS
+    -> VALUES
+    -> (311, 'Test Song', -100, 'Pop', 'English',
+    ->  'Adele', 208);
+ERROR 1644 (45000): Song duration must be greater than zero
+
+
+
+36.TRIGGER TO Automatically Set Playlist Date
+mysql> DELIMITER //
+mysql>
+mysql> CREATE TRIGGER BeforePlaylistInsert
+    -> BEFORE INSERT ON PLAYLIST
+    -> FOR EACH ROW
+    -> BEGIN
+    ->     IF NEW.Created_date IS NULL THEN
+    ->         SET NEW.Created_date = CURDATE();
+    ->     END IF;
+    -> END //
+Query OK, 0 rows affected (0.06 sec)
+
+mysql>
+mysql> DELIMITER ;
+mysql> INSERT INTO PLAYLIST
+    -> (Playlist_id, Playlist_name, Created_date, User_id)
+    -> VALUES
+    -> (407, 'New Playlist', NULL, 101);
+Query OK, 1 row affected (0.05 sec)
+
+mysql> SELECT *
+    -> FROM PLAYLIST
+    -> WHERE Playlist_id = 407;
++-------------+---------------+--------------+---------+
+| Playlist_id | Playlist_name | Created_date | User_id |
++-------------+---------------+--------------+---------+
+|         407 | New Playlist  | 2026-10-06   |     101 |
++-------------+---------------+--------------+---------+
+1 row in set (0.00 sec)
+
